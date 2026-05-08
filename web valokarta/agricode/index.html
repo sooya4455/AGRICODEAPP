@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Agricode - Precision Farming</title>
+    <link rel="stylesheet" href="./css/style.css">
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#1a472a">
+</head>
+
+<body>
+    <!-- Animated Background Layers -->
+    <div class="bg-animation-wrapper">
+        <div class="mesh-gradient"></div>
+        <div class="blob-container">
+            <div class="blob blob-1"></div>
+            <div class="blob blob-2"></div>
+            <div class="blob blob-3"></div>
+        </div>
+    </div>
+
+    <div id="app-container">
+        <!-- Login View -->
+        <section id="view-login" class="view active">
+            <div class="login-wrapper">
+                <div class="login-header">
+                    <div class="logo-placeholder">🌱</div>
+                    <h1>Agricode</h1>
+                    <p>Precision Farming System</p>
+                </div>
+                <form id="form-login" class="login-form">
+                    <div class="input-group" style="position: relative;">
+                        <label for="login-phone">Nomor Telepon / ID Petani</label>
+                        <input type="text" id="login-phone" placeholder="Contoh: 08123456789" required
+                            autocomplete="off">
+                        <div id="login-suggestions" class="suggestions-box hidden"></div>
+                    </div>
+                    <div class="input-group">
+                        <label for="login-pin">PIN Akses</label>
+                        <input type="password" id="login-pin" placeholder="Masukkan 6 digit PIN" required>
+                    </div>
+                    <button type="submit" class="btn-liquid-glass" id="btn-login">Masuk ke Sistem</button>
+                    <p id="login-error" class="status-msg status-error hidden"></p>
+                </form>
+                <div class="login-footer">
+                    <p>Designed by Arsyal <span id="login-offline-badge" class="badge hidden">Offline</span></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dashboard View (Home Petani) -->
+        <section id="view-dashboard" class="view">
+            <header>
+                <div class="header-content">
+                    <h1>Agricode Home</h1>
+                    <span id="offline-badge" class="badge hidden">Offline Mode</span>
+                </div>
+                <div class="user-info" style="display: flex; justify-content: space-between; align-items: center;">
+                    <p>Role: <strong>Petani (Field Executor)</strong></p>
+                    <button id="btn-logout" class="btn-icon"
+                        style="color: var(--error); margin: 0; font-size: 13px;">Logout</button>
+                </div>
+            </header>
+
+            <main>
+                <div class="home-greeting">
+                    <h2>Selamat Datang, <span id="petani-name-display">Petani</span>!</h2>
+                    <p>Ada <span id="pending-task-count">0</span> tugas menanti Anda hari ini.</p>
+                </div>
+
+                <button id="btn-check-weather" class="btn-liquid-glass"
+                    style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 25px;">
+                    <span style="font-size: 20px;">⛅</span> Periksa Perkiraan Cuaca
+                </button>
+
+                <div id="rejected-task-section" class="hidden" style="margin-bottom: 20px;">
+                    <h2 style="color: var(--error);">⚠️ Laporan Ditolak (Perlu Perbaikan)</h2>
+                    <div id="rejected-task-list" class="task-list"></div>
+                </div>
+
+                <h2>Tugas Tersedia (DWO)</h2>
+                <div id="task-list" class="task-list" style="margin-bottom: 25px;">
+                    <!-- Tasks injected by JS -->
+                </div>
+
+                <h2>Riwayat Selesai</h2>
+                <div id="history-task-list" class="task-list">
+                    <!-- History injected by JS -->
+                </div>
+            </main>
+        </section>
+
+        <!-- QC Dashboard View -->
+        <section id="view-dashboard-qc" class="view">
+            <header>
+                <div class="header-content">
+                    <h1>QC Audit Panel</h1>
+                    <span id="qc-offline-badge" class="badge hidden">Offline Mode</span>
+                </div>
+                <div class="user-info" style="display: flex; justify-content: space-between; align-items: center;">
+                    <p>Role: <strong>QC (Quality Validator)</strong></p>
+                    <button id="btn-logout-qc" class="btn-icon"
+                        style="color: var(--error); margin: 0; font-size: 13px;">Logout</button>
+                </div>
+            </header>
+
+            <main>
+                <h2>Statistik Harian</h2>
+                <div class="qc-stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="stat-total-done">0</div>
+                        <div class="stat-label">Tugas Diselesaikan</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value error" id="stat-total-conflict">0</div>
+                        <div class="stat-label">Konflik IoT Deteksi</div>
+                    </div>
+                </div>
+
+                <h2 style="margin-top: 25px;">Daftar Kehadiran Pegawai</h2>
+                <div id="qc-attendance-list" class="task-list" style="margin-bottom: 25px;">
+                    <!-- Attendance Injected by JS -->
+                </div>
+
+                <div
+                    style="display: flex; justify-content: space-between; align-items: center; margin-top: 25px; margin-bottom: 15px;">
+                    <h2 style="margin: 0;">Laporan Menunggu Validasi</h2>
+                </div>
+                <div id="qc-task-list" class="task-list" style="margin-bottom: 25px;">
+                    <!-- QC Tasks Injected by JS -->
+                </div>
+
+                <h2>Tugas Sedang Berjalan</h2>
+                <div id="qc-active-tasks-list" class="task-list" style="margin-bottom: 25px;">
+                    <!-- Active Tasks Injected by JS -->
+                </div>
+
+                <h2>Riwayat Disetujui</h2>
+                <div id="qc-history-list" class="task-list">
+                    <!-- Approved Tasks Injected by JS -->
+                </div>
+
+
+            </main>
+        </section>
+
+
+
+        <!-- Check Report View (Admin/QC) -->
+        <section id="view-report-detail" class="view">
+            <header>
+                <button id="btn-back-report" class="btn-icon">← Kembali</button>
+                <h1>Detail Laporan</h1>
+            </header>
+            <main>
+                <div class="task-card" style="margin-top: 10px;">
+                    <h3 id="report-title">Judul Laporan</h3>
+                    <p style="color:var(--text-muted); margin-bottom: 15px;">Dilaporkan oleh: <strong
+                            id="report-petani-name">Petani</strong></p>
+
+                    <div
+                        style="background: var(--background); padding: 10px; border-radius: var(--radius); margin-bottom: 10px;">
+                        <p><strong>Status Lahan:</strong> <span style="color:var(--success)">Valid</span></p>
+                        <p><strong>Status Material:</strong> <span style="color:var(--success)">Valid</span></p>
+                        <p><strong>Konflik IoT:</strong> <span id="report-iot-status">Tidak Ada</span></p>
+                    </div>
+
+                    <div
+                        style="background: var(--background); padding: 10px; border-radius: var(--radius); margin-bottom: 10px;">
+                        <p><strong>Waktu Mulai:</strong> <span id="report-start-time">-</span></p>
+                        <p><strong>Waktu Selesai:</strong> <span id="report-end-time">-</span></p>
+                        <p><strong>Lama Pengerjaan:</strong> <span id="report-duration">-</span></p>
+                        <p><strong>Kendala:</strong> <span id="report-kendala">-</span></p>
+                    </div>
+
+                    <div
+                        style="background: var(--background); padding: 10px; border-radius: var(--radius); margin-bottom: 10px;">
+                        <p style="margin-bottom:5px; font-weight:bold;">Indikasi Laporan (%):</p>
+                        <ul id="report-indikasi-list"
+                            style="margin:0; padding-left:20px; color:var(--text-muted); font-size:14px;">
+                            <!-- Injected by JS -->
+                            <li>Menunggu data...</li>
+                        </ul>
+                    </div>
+
+                    <div style="margin-bottom: 15px;">
+                        <p style="margin-bottom: 5px;"><strong>Bukti Foto:</strong></p>
+                        <div id="report-photo-container"
+                            style="width: 100%; min-height: 150px; background: #333; border-radius: var(--radius); display: flex; align-items: center; justify-content: center; color: var(--text-muted); overflow: hidden;">
+                            <img id="report-photo" src="" alt="Bukti Foto"
+                                style="width: 100%; height: auto; display: none;">
+                            <span id="report-photo-placeholder">[Tidak Ada Foto]</span>
+                        </div>
+                    </div>
+
+                    <div id="report-action-buttons" style="display:flex; gap:10px; margin-top: 20px;">
+                        <button id="btn-report-approve" class="btn-success" style="flex:1;">Approve</button>
+                        <button id="btn-report-reject" class="btn-icon"
+                            style="flex:1; color:var(--error); border:1px solid var(--error);">Reject</button>
+                    </div>
+                </div>
+            </main>
+        </section>
+
+        <!-- Task Execution View (Petani Only) -->
+        <section id="view-task" class="view">
+            <header>
+                <button id="btn-back" class="btn-icon">← Kembali</button>
+                <h1 id="task-title">Detail Tugas</h1>
+            </header>
+
+            <main class="wizard-container">
+                <!-- Step 1: GPS & QR Check-in -->
+                <div id="step-1" class="wizard-step active">
+                    <h3>Langkah 1: Validasi Lokasi & Lahan</h3>
+                    <p>Berada di radius 10-20m dan scan QR Lahan.</p>
+                    <div class="mock-scanner">
+                        <video id="video-lahan" autoplay playsinline></video>
+                        <div class="scanner-frame"></div>
+                    </div>
+                    <button id="btn-scan-lahan" class="btn-primary">Mulai Scan QR Lahan</button>
+                    <p id="lahan-status" class="status-msg"></p>
+                </div>
+
+                <!-- Step 2: Material Verification -->
+                <div id="step-2" class="wizard-step">
+                    <h3>Langkah 2: Verifikasi Material</h3>
+                    <p>Scan QR pada kemasan pupuk/pestisida.</p>
+                    <div class="mock-scanner">
+                        <video id="video-material" autoplay playsinline></video>
+                        <div class="scanner-frame"></div>
+                    </div>
+                    <button id="btn-scan-material" class="btn-primary">Mulai Scan Material</button>
+                    <p id="material-status" class="status-msg"></p>
+                </div>
+
+                <!-- Step 3: Action & Visual Guidance -->
+                <div id="step-3" class="wizard-step">
+                    <h3>Langkah 3: Eksekusi Tugas</h3>
+                    <div class="video-placeholder">
+                        <p>▶ Video Panduan (10 detik)</p>
+                    </div>
+                    <p>Ikuti panduan di atas. Masukkan data jika diperlukan (Zero-Typing).</p>
+
+                    <div class="input-group">
+                        <label>Indikasi Kondisi Lahan:</label>
+                        <div
+                            style="display:flex; gap:10px; align-items:center; background:var(--surface); padding:10px; border-radius:var(--radius); margin-top:5px;">
+                            <select id="kategori-lahan" class="kondisi-select"
+                                style="flex:1; padding:8px; border-radius:5px; border:1px solid var(--surface-light); background:var(--background); color:white;">
+                                <option value="Baik">Baik</option>
+                                <option value="Sedang">Sedang</option>
+                                <option value="Kurang Baik">Kurang Baik</option>
+                                <option value="Tidak Baik">Tidak Baik</option>
+                                <option value="Perlu Maintenance">Perlu Maintenance</option>
+                            </select>
+                            <div style="display:flex; align-items:center;">
+                                <input type="number" id="persen-lahan" class="kondisi-persen-input" value="90" min="0"
+                                    max="100"
+                                    style="width:60px; padding:8px; border-radius:5px; border:1px solid var(--surface-light); background:var(--background); color:white; text-align:right;">
+                                <span style="margin-left:5px;">%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="input-group" style="margin-top:15px;">
+                        <label>Indikasi Kondisi Tanaman:</label>
+                        <div
+                            style="display:flex; gap:10px; align-items:center; background:var(--surface); padding:10px; border-radius:var(--radius); margin-top:5px;">
+                            <select id="kategori-tanaman" class="kondisi-select"
+                                style="flex:1; padding:8px; border-radius:5px; border:1px solid var(--surface-light); background:var(--background); color:white;">
+                                <option value="Baik">Baik</option>
+                                <option value="Sedang">Sedang</option>
+                                <option value="Kurang Baik">Kurang Baik</option>
+                                <option value="Tidak Baik (Ada Hama)">Tidak Baik (Ada Hama)</option>
+                                <option value="Perlu Maintenance">Perlu Maintenance</option>
+                            </select>
+                            <div style="display:flex; align-items:center;">
+                                <input type="number" id="persen-tanaman" class="kondisi-persen-input" value="90" min="0"
+                                    max="100"
+                                    style="width:60px; padding:8px; border-radius:5px; border:1px solid var(--surface-light); background:var(--background); color:white; text-align:right;">
+                                <span style="margin-left:5px;">%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="input-group" style="margin-top:15px;">
+                        <label>Masalah / Kendala (Opsional):</label>
+                        <textarea id="task-kendala" rows="3" placeholder="Deskripsikan jika ada kendala di lapangan..."
+                            style="width: 100%; padding: 12px; border-radius: var(--radius); background: var(--surface); color: white; border: 1px solid var(--surface-light); font-family: 'Outfit', sans-serif; resize: vertical;"></textarea>
+                    </div>
+
+                    <div id="iot-alert" class="alert hidden">
+                        <strong>Peringatan Konflik IoT:</strong> Input Anda berbeda dengan data sensor. Flag merah akan
+                        dikirim ke QC.
+                    </div>
+
+                    <button id="btn-next-action" class="btn-primary">Selesai Eksekusi</button>
+                </div>
+
+                <!-- Step 4: Photo Submission -->
+                <div id="step-4" class="wizard-step">
+                    <h3>Langkah 4: Bukti Foto</h3>
+                    <p>Ambil foto hasil pengerjaan (Paskan objek dalam garis bantu).</p>
+                    <div class="mock-camera">
+                        <video id="video-photo" autoplay playsinline></video>
+                        <canvas id="canvas-photo" style="display:none;"></canvas>
+                        <div class="grid-overlay"></div>
+                    </div>
+                    <button id="btn-take-photo" class="btn-primary">Ambil Foto</button>
+
+                    <div class="timer-lock">
+                        Waktu pengerjaan: <span id="time-elapsed">00:00</span>
+                        <br>
+                        <small>(Minimum 5 menit sebelum bisa Submit)</small>
+                    </div>
+
+                    <button id="btn-submit" class="btn-success" disabled>Kirim Laporan (Terkunci)</button>
+                </div>
+            </main>
+        </section>
+
+        <!-- Weather Forecast View -->
+        <section id="view-weather" class="view">
+            <header>
+                <button id="btn-back-weather" class="btn-icon">← Kembali</button>
+                <h1>Perkiraan Cuaca</h1>
+            </header>
+            <main>
+                <div class="weather-current-card">
+                    <div id="weather-today-info" class="weather-date">Memuat data...</div>
+                    <div class="weather-main-icon" id="weather-main-icon">⛅</div>
+                    <h2 id="weather-current-temp" style="font-size: 3.5rem; margin: 10px 0; color: white;">--°C</h2>
+                    <p id="weather-current-desc" style="font-size: 1.2rem; font-weight: 600;">Memuat...</p>
+                    <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 5px;">Kelembapan: 75% | Angin: 12
+                        km/h</p>
+                </div>
+
+                <h3 style="margin-top: 25px;">Perkiraan Per Jam</h3>
+                <div class="weather-hourly-list" id="weather-hourly-list">
+                    <!-- Hourly injected by JS -->
+                </div>
+            </main>
+        </section>
+
+        <!-- Global Popup Overlay -->
+        <div id="global-popup" class="popup-overlay hidden">
+            <div class="popup-content">
+                <div class="popup-icon" id="popup-icon"></div>
+                <h2 id="popup-title">Title</h2>
+                <p id="popup-message">Message</p>
+                <div style="display: flex; gap: 10px; justify-content: center; margin-top: 15px;">
+                    <button id="popup-btn-cancel" class="btn-icon hidden"
+                        style="border: 1px solid var(--text-muted); padding: 12px 20px; border-radius: var(--radius);">Batal</button>
+                    <button id="popup-btn" class="btn-primary">OK</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="./js/app.js"></script>
+</body>
+
+</html>
